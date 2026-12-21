@@ -81,31 +81,68 @@ export async function pushCloudConfig(config: SiteConfig): Promise<boolean> {
   }
 }
 
+function toCount(value: unknown): number {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0
+  if (typeof value === 'string') return Number(value) || 0
+  return 0
+}
+
+function readNestedCounts(data: Record<string, unknown>, key: string): Record<string, number> {
+  const raw = data[key]
+  if (!raw || typeof raw !== 'object') return {}
+  const out: Record<string, number> = {}
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    out[k] = toCount(v)
+  }
+  return out
+}
+
+// Versiones anteriores guardaban claves con punto literal (ej. "visitsByDay.2026-12-21")
+// en lugar de mapas anidados. Sumamos ambos para no perder el histórico.
+function mergeCounts(
+  data: Record<string, unknown>,
+  key: string,
+  nested: Record<string, number>
+): Record<string, number> {
+  const out: Record<string, number> = { ...nested }
+  const prefix = `${key}.`
+  for (const [rawKey, rawValue] of Object.entries(data)) {
+    if (!rawKey.startsWith(prefix)) continue
+    const child = rawKey.slice(prefix.length)
+    out[child] = (out[child] ?? 0) + toCount(rawValue)
+  }
+  return out
+}
+
 export async function fetchCloudStats(): Promise<FieldStats | null> {
   try {
     const snap = await getDoc(doc(getDb(), STATS_DOC))
     if (!snap.exists()) return null
-    const d = snap.data()
+    const d = snap.data() as Record<string, unknown>
     return {
-      visits: Number(d.visits) || 0,
-      whatsappClicks: Number(d.whatsappClicks) || 0,
-      productViews: (d.productViews as Record<string, number>) ?? {},
-      orders: (d.orders as Record<string, number>) ?? {},
-      visitsByDay: (d.visitsByDay as Record<string, number>) ?? {},
-      ordersByDay: (d.ordersByDay as Record<string, number>) ?? {},
+      visits: toCount(d.visits),
+      whatsappClicks: toCount(d.whatsappClicks),
+      productViews: mergeCounts(d, 'productViews', readNestedCounts(d, 'productViews')),
+      orders: mergeCounts(d, 'orders', readNestedCounts(d, 'orders')),
+      visitsByDay: mergeCounts(d, 'visitsByDay', readNestedCounts(d, 'visitsByDay')),
+      ordersByDay: mergeCounts(d, 'ordersByDay', readNestedCounts(d, 'ordersByDay')),
     }
   } catch {
     return null
   }
 }
 
+// Escribe mapas anidados reales (visitsByDay -> fecha, productViews -> id, etc.)
+// usando setDoc con merge, que combina mapas sin pisar los demás campos.
 export async function incrementStat(field: string, by = 1): Promise<boolean> {
   try {
-    await setDoc(
-      doc(getDb(), STATS_DOC),
-      { [field]: increment(by), updatedAt: Date.now() },
-      { merge: true }
-    )
+    const dot = field.indexOf('.')
+    const patch: Record<string, unknown> =
+      dot === -1
+        ? { [field]: increment(by) }
+        : { [field.slice(0, dot)]: { [field.slice(dot + 1)]: increment(by) } }
+    patch.updatedAt = Date.now()
+    await setDoc(doc(getDb(), STATS_DOC), patch, { merge: true })
     return true
   } catch {
     return false

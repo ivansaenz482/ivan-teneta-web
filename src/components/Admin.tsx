@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode, type FormEvent } from 'react'
 import {
   ArrowLeft,
   LayoutDashboard,
@@ -23,9 +23,10 @@ import {
   ImagePlus,
   Star,
   X,
+  RefreshCw,
 } from 'lucide-react'
 import { saveAdminPasswordToDevice, useConfig } from '../lib/config'
-import { fetchCloudStats, type FieldStats } from '../lib/cloud'
+import type { FieldStats } from '../lib/cloud'
 import { BarsChart, TrendChart, RankBars, TrendLegend } from './Charts'
 import {
   uploadImage,
@@ -290,21 +291,40 @@ function dayKey(d: Date) {
 const EMPTY_MAP: Record<string, number> = {}
 
 function DashboardTab() {
-  const { config } = useConfig()
+  const { config, refreshStats } = useConfig()
   const [cloudStats, setCloudStats] = useState<FieldStats | null>(null)
   const [period, setPeriod] = useState<'day' | 'month' | 'year'>('month')
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  const loadStats = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      const fresh = await refreshStats()
+      if (fresh) setCloudStats(fresh)
+      setLastUpdated(new Date())
+    } finally {
+      setRefreshing(false)
+    }
+  }, [refreshStats])
 
   useEffect(() => {
-    let active = true
-    fetchCloudStats()
-      .then((s) => {
-        if (active) setCloudStats(s)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
+    void loadStats()
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void loadStats()
+    }, 20000)
+    const onFocus = () => void loadStats()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void loadStats()
     }
-  }, [])
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [loadStats])
 
   const totalViews = Object.values(config.productViews).reduce((a, b) => a + b, 0)
   const totalOrders = Object.values(config.orders ?? {}).reduce((a, b) => a + b, 0)
@@ -386,6 +406,36 @@ function DashboardTab() {
 
   return (
     <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-bold text-white">Resumen de visitas</h2>
+          <p className="mt-0.5 text-sm text-zinc-400">
+            Se actualiza solo cada 20 segundos. Cada sesión de navegador cuenta como una visita.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {lastUpdated && (
+            <span className="text-xs text-zinc-500">
+              Actualizado{' '}
+              {lastUpdated.toLocaleTimeString('es-EC', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              })}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void loadStats()}
+            disabled={refreshing}
+            className="pressable inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-aqua-400/60 hover:text-white disabled:opacity-60"
+          >
+            <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
+            Actualizar
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => {
           const Icon = s.icon

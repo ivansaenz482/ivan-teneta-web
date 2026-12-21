@@ -27,7 +27,9 @@ y publicación automática en **Railway**.
 - **Sincronización en la nube**: el contenido de la tienda se guarda en **Firebase Firestore**
   y las imágenes en Firestore (`product_images`), por lo que se actualizan para todos los visitantes.
 - **Estadísticas en la nube**: visitas, vistas de productos y clics a WhatsApp se acumulan por
-  separado para que las visitas nunca borren los cambios del administrador.
+  separado para que las visitas nunca borren los cambios del administrador. El dashboard se
+  actualiza automáticamente cada 20 segundos (y al volver a la pestaña) y cada sesión de
+  navegador cuenta como una visita.
 - **Marca y SEO**: logo propio, favicon, imagen Open Graph, `robots.txt`, `sitemap.xml`,
   datos estructurados JSON-LD y etiquetas canonical para `web.novasystec.pro`.
 - **Código QR**: tarjeta imprimible con el logo de la marca que enlaza a `https://web.novasystec.pro`.

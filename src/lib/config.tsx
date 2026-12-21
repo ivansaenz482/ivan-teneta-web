@@ -15,6 +15,7 @@ import {
   pushCloudConfig,
   incrementStat,
   todayKey,
+  type FieldStats,
 } from './cloud'
 
 export type SiteConfig = {
@@ -191,6 +192,7 @@ type ConfigContextValue = {
   recordProductView: (id: string) => void
   recordWhatsappClick: () => void
   recordOrder: (id: string) => void
+  refreshStats: () => Promise<FieldStats | null>
   persist: () => Promise<boolean>
   storageFull: boolean
   syncStatus: SyncStatus
@@ -404,6 +406,19 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   const categoryName = (id: string) =>
     config.categories.find((c) => c.id === id)?.name ?? id
 
+  const refreshStats = useCallback(async (): Promise<FieldStats | null> => {
+    const stats = await fetchCloudStats()
+    if (!stats) return null
+    setConfig((c) => ({
+      ...c,
+      visits: stats.visits,
+      whatsappClicks: stats.whatsappClicks,
+      productViews: stats.productViews,
+      orders: stats.orders,
+    }))
+    return stats
+  }, [])
+
   const persistNow = useCallback(() => persist(config), [persist, config])
 
   return (
@@ -421,6 +436,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         recordProductView,
         recordWhatsappClick,
         recordOrder,
+        refreshStats,
         persist: persistNow,
         storageFull,
         syncStatus,
