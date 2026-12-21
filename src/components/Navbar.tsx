@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { Menu, X, MessageCircle, Sparkles, ShoppingCart } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Menu, X, MessageCircle, ShoppingCart } from 'lucide-react'
 import { useConfig } from '../lib/config'
+import { PROFILE } from '../data'
 import ResolvedImage from './ResolvedImage'
+import BrandWordmark from './BrandWordmark'
 
 const links = [
   { href: '#inicio', label: 'Inicio' },
   { href: '#servicios', label: 'Servicios' },
+  { href: '#planes', label: 'Planes' },
   { href: '#tecnologias', label: 'Tecnologías' },
   { href: '#portafolio', label: 'Portafolio' },
   { href: '#acerca', label: 'Nosotros' },
-  { href: '#vision', label: 'Visión y Misión' },
   { href: '#tienda', label: 'Tienda' },
+  { href: '#faq', label: 'Preguntas' },
   { href: '#contacto', label: 'Contacto' },
 ]
 
@@ -27,38 +30,42 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const logo = config.logoImage ? (
-    <ResolvedImage
-      src={config.logoImage}
-      alt={config.brandName}
-      className="h-10 w-10 rounded-xl object-cover"
-    />
-  ) : (
-    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_20px_rgba(34,211,238,0.35)]">
-      <Sparkles size={22} strokeWidth={2.4} />
-    </span>
-  )
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   const whatsappLink = waLink()
 
   return (
     <motion.header
-      initial={{ y: -80, opacity: 0 }}
+      initial={{ y: -64, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6 }}
-      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
+      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-300 ${
         scrolled
-          ? 'border-b border-aqua-500/20 bg-ink-950/80 backdrop-blur-xl'
-          : 'bg-transparent'
+          ? 'border-b border-aqua-500/20 bg-ink-950/85 backdrop-blur-xl'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 py-4">
-        <a href="#inicio" className="flex items-center gap-2">
-          {logo}
-          <span className="font-display text-lg font-bold text-white">
-            {config.brandName.split(' ')[0]}{' '}
-            <span className="text-aqua-gradient">{config.brandName.split(' ').slice(1).join(' ')}</span>
-          </span>
+      <nav
+        aria-label="Navegación principal"
+        className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
+      >
+        <a href="#inicio" className="flex shrink-0 items-center gap-3">
+          <ResolvedImage
+            src={config.logoImage || PROFILE.logo}
+            alt={`Logo de ${config.brandName}`}
+            className="h-11 w-11 rounded-2xl object-cover ring-1 ring-aqua-400/25"
+          />
+          <BrandWordmark
+            name={config.brandName}
+            className="font-display text-lg font-bold tracking-tight sm:text-xl"
+          />
         </a>
 
         <div className="hidden items-center gap-5 xl:flex">
@@ -66,7 +73,7 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap text-sm font-medium text-zinc-300 transition-colors hover:text-aqua-400"
+              className="whitespace-nowrap text-sm font-medium text-zinc-300 transition-colors hover:text-white"
             >
               {link.label}
             </a>
@@ -76,7 +83,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={recordWhatsappClick}
-            className="neon-border inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
+            className="pressable neon-border inline-flex items-center gap-2 rounded-xl bg-aqua-500/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-aqua-500/15"
           >
             <MessageCircle size={16} className="text-aqua-400" />
             Contactar
@@ -86,7 +93,7 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 lg:flex xl:hidden">
           <a
             href="#tienda"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-4 py-2.5 text-sm font-semibold text-ink-950"
+            className="pressable inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-4 py-2.5 text-sm font-semibold text-ink-950"
           >
             <ShoppingCart size={15} />
             Tienda
@@ -96,54 +103,64 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={recordWhatsappClick}
-            className="neon-border inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+            aria-label="Contactar por WhatsApp"
+            className="pressable neon-border inline-flex items-center gap-2 rounded-xl bg-aqua-500/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-aqua-500/15"
           >
             <MessageCircle size={16} className="text-aqua-400" />
           </a>
         </div>
 
         <button
-          className="rounded-lg border border-white/15 p-2 text-white lg:hidden"
+          type="button"
+          className="pressable rounded-xl border border-white/15 p-2.5 text-white lg:hidden"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Menú"
+          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
-      {open && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="border-t border-white/10 bg-ink-950/95 px-6 py-6 backdrop-blur-xl lg:hidden"
-        >
-          <div className="flex flex-col gap-4">
-            {links.map((link) => (
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.99, transition: { duration: 0.16 } }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            style={{ transformOrigin: 'top center' }}
+            className="border-t border-white/10 bg-ink-950/95 px-6 py-6 backdrop-blur-xl lg:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-2 py-3 text-base font-medium text-zinc-200 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  {link.label}
+                </a>
+              ))}
               <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="text-base font-medium text-zinc-200 transition-colors hover:text-aqua-400"
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  setOpen(false)
+                  recordWhatsappClick()
+                }}
+                className="pressable mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-5 py-3.5 font-semibold text-ink-950"
               >
-                {link.label}
+                <MessageCircle size={18} />
+                Cotizar por WhatsApp
               </a>
-            ))}
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                setOpen(false)
-                recordWhatsappClick()
-              }}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-5 py-3 font-semibold text-ink-950"
-            >
-              <MessageCircle size={18} />
-              Cotizar ahora
-            </a>
-          </div>
-        </motion.div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   )
 }

@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
-import { Server, Database, Code2, Wrench } from 'lucide-react'
+import { Layers, Server, Database, Code2, Wrench } from 'lucide-react'
+import SectionHeading from './SectionHeading'
+
+const ease = [0.23, 1, 0.32, 1] as const
 
 const MARQUEE = [
   { name: 'Node.js', color: '#8cc84b' },
@@ -71,21 +74,21 @@ export default function TechStack() {
 
       <div className="relative mx-auto max-w-7xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
+          transition={{ duration: 0.55, ease }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-aqua-500/40 bg-aqua-500/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-aqua-400">
-            Stack tecnológico
-          </span>
-          <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-5xl">
-            Tecnologías <span className="text-aqua-gradient">de vanguardia</span>
-          </h2>
-          <p className="mt-4 text-lg text-zinc-400">
-            Construimos con herramientas modernas, probadas y de alto rendimiento.
-          </p>
+          <SectionHeading
+            label="Stack tecnológico"
+            icon={Layers}
+            title={
+              <>
+                Tecnologías <span className="text-aqua-gradient">de vanguardia</span>
+              </>
+            }
+            description="Construimos con herramientas modernas, probadas y de alto rendimiento."
+          />
         </motion.div>
       </div>
 
@@ -93,8 +96,8 @@ export default function TechStack() {
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.8 }}
-        className="relative mt-14 overflow-hidden"
+        transition={{ duration: 0.7, ease }}
+        className="relative mt-12 overflow-hidden"
         style={{
           maskImage:
             'linear-gradient(90deg, transparent, black 10%, black 90%, transparent)',
@@ -108,20 +111,20 @@ export default function TechStack() {
         </div>
       </motion.div>
 
-      <div className="relative mx-auto mt-16 grid max-w-7xl gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative mx-auto mt-14 grid max-w-7xl gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4">
         {CATEGORIES.map((category, i) => {
           const Icon = category.icon
           return (
             <motion.div
               key={category.title}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="neon-border rounded-2xl bg-ink-900/80 p-6 backdrop-blur"
+              transition={{ duration: 0.45, delay: i * 0.06, ease }}
+              className="rounded-2xl border border-white/10 bg-ink-900/70 p-6 backdrop-blur transition-colors duration-200 hover:border-aqua-400/35"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
-                <Icon size={24} strokeWidth={2.2} />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
+                <Icon size={22} strokeWidth={2.2} />
               </div>
               <h3 className="mt-4 font-display text-lg font-semibold text-white">
                 {category.title}

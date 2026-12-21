@@ -1,6 +1,8 @@
 export const PROFILE = {
-  name: 'NovaSys Digital',
-  shortName: 'NovaSys',
+  name: 'NovaSystec',
+  shortName: 'NST',
+  domain: 'https://web.novasystec.pro',
+  logo: 'images/logo-novasystec.png',
   title: 'Ingeniero en Tecnología de la Información',
   slogan: 'Digitalizamos y automatizamos tu negocio con sistemas de vanguardia.',
   whatsapp: '0985136117',
@@ -9,11 +11,11 @@ export const PROFILE = {
   whatsappLink:
     'https://wa.me/593985136117?text=' +
     encodeURIComponent('Hola, un gusto atenderte. ¿En qué te podemos ayudar?'),
-  email: 'LEONELTENETA@GMAIL.COM',
+  email: 'leonelteneta@gmail.com',
   emailLink: 'mailto:leonelteneta@gmail.com',
   location: 'Ecuador · Atención Nacional',
-  tiktok: 'https://www.tiktok.com/@novasysdigital',
-  instagram: 'https://www.instagram.com/novasysdigital',
+  tiktok: 'https://www.tiktok.com/@novasystec',
+  instagram: 'https://www.instagram.com/novasystec',
 }
 
 export type Category = {
@@ -138,6 +140,126 @@ export const PROJECTS = [
     category: 'Apps Móviles',
     image: 'images/project4.jpg',
     description: 'Apps Android e iOS con interfaz moderna y experiencia fluida.',
+  },
+]
+
+export type Plan = {
+  id: string
+  title: string
+  icon: 'receipt' | 'calculator' | 'globe' | 'smartphone'
+  tagline: string
+  features: string[]
+  message: string
+}
+
+export const PLANS: Plan[] = [
+  {
+    id: 'facturacion',
+    title: 'Facturación electrónica',
+    icon: 'receipt',
+    tagline: 'Para emitir comprobantes y controlar tus ventas sin trabajo manual.',
+    features: [
+      'Instalación y configuración',
+      'Comprobantes autorizados',
+      'Inventario y bodegas',
+      'Reportes de ventas y fiscales',
+      'Soporte técnico',
+    ],
+    message:
+      'Hola, me interesa el plan de Facturación electrónica. ¿Me pueden enviar una cotización?',
+  },
+  {
+    id: 'contabilidad',
+    title: 'Contabilidad digital',
+    icon: 'calculator',
+    tagline: 'Para ordenar tus finanzas y cerrar el mes con información clara.',
+    features: [
+      'Libro diario y mayor',
+      'Conciliaciones bancarias',
+      'Balances automatizados',
+      'Cálculo de impuestos',
+      'Reportes financieros',
+    ],
+    message:
+      'Hola, me interesa el plan de Contabilidad digital. ¿Me pueden enviar una cotización?',
+  },
+  {
+    id: 'web',
+    title: 'Página web profesional',
+    icon: 'globe',
+    tagline: 'Para que tus clientes te encuentren y te contacten fácilmente.',
+    features: [
+      'Diseño web a medida',
+      'Adaptada a celulares y PC',
+      'SEO y buen rendimiento',
+      'Catálogo o tienda en línea',
+      'Botón directo a WhatsApp',
+    ],
+    message:
+      'Hola, me interesa el plan de Página web profesional. ¿Me pueden enviar una cotización?',
+  },
+  {
+    id: 'movil',
+    title: 'App o sistema a medida',
+    icon: 'smartphone',
+    tagline: 'Para digitalizar procesos específicos de tu operación.',
+    features: [
+      'Android e iOS',
+      'Interfaz clara y fácil de usar',
+      'Notificaciones y datos',
+      'Inventario y ventas',
+      'Acompañamiento y soporte',
+    ],
+    message:
+      'Hola, me interesa el plan de App o sistema a medida. ¿Me pueden enviar una cotización?',
+  },
+]
+
+export type FaqItem = {
+  question: string
+  answer: string
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: '¿Atienden en todo Ecuador?',
+    answer:
+      'Sí. Damos soporte remoto a nivel nacional y atención presencial coordinada según la ubicación. Nuestra base está en Ecuador y atendemos negocios de distintas ciudades.',
+  },
+  {
+    question: '¿Qué incluye la instalación de un sistema?',
+    answer:
+      'Incluye la configuración del sistema, la puesta en marcha en tu negocio y el acompañamiento durante la implementación. El alcance exacto se define en la cotización.',
+  },
+  {
+    question: '¿El sistema de facturación incluye soporte?',
+    answer:
+      'Sí. Ofrecemos soporte técnico remoto y presencial, además de acompañamiento durante la implementación y después de la entrega.',
+  },
+  {
+    question: '¿Puedo contratar solo una página web o una app?',
+    answer:
+      'Sí. Cada servicio se puede contratar por separado o combinar con facturación y contabilidad según lo que necesite tu negocio.',
+  },
+  {
+    question: '¿Cómo se calcula el precio?',
+    answer:
+      'Cada proyecto se cotiza según su alcance: módulos, usuarios, integraciones y tiempo de implementación. Escríbenos por WhatsApp y te enviamos una propuesta sin compromiso.',
+  },
+  {
+    question: '¿Cuánto tarda la implementación?',
+    answer:
+      'Depende del alcance del proyecto. Después de revisar lo que necesitas, te compartimos un tiempo estimado junto con la propuesta.',
+  },
+  {
+    question: '¿Cómo puedo pedir una cotización?',
+    answer:
+      'Tienes tres opciones: escribirnos por WhatsApp, usar el formulario de contacto de esta página o enviarnos un correo. Te respondemos con los siguientes pasos y una propuesta.',
+  },
+  {
+    question: '¿Los sistemas se adaptan a mi negocio?',
+    answer:
+      'Sí. Partimos de cómo opera tu negocio para configurar o desarrollar la solución que mejor se ajuste a tu tamaño y necesidades.',
   },
 ]
 

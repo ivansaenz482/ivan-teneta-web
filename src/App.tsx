@@ -1,15 +1,17 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { motion } from 'framer-motion'
+import { MotionConfig, motion } from 'framer-motion'
 import { MessageCircle } from 'lucide-react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
+import Plans from './components/Plans'
 import TechStack from './components/TechStack'
 import Gallery from './components/Gallery'
 import About from './components/About'
 import Mission from './components/Mission'
 import Store from './components/Store'
+import FAQ from './components/FAQ'
 import Contact from './components/Contact'
 import QRCode from './components/QRCode'
 import Footer from './components/Footer'
@@ -38,15 +40,15 @@ function MainSite() {
       <BlobCursor />
       <SparksOverlay />
       <main>
-        <div id="inicio" className="scroll-mt-0">
-          <Hero />
-        </div>
+        <Hero />
         <Services />
+        <Plans />
         <TechStack />
         <Gallery />
         <About />
         <Mission />
         <Store />
+        <FAQ />
         <Contact />
         <QRCode />
       </main>
@@ -57,11 +59,12 @@ function MainSite() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={recordWhatsappClick}
-        initial={{ opacity: 0, scale: 0 }}
+        initial={{ opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1.2, type: 'spring', stiffness: 260, damping: 18 }}
+        whileTap={{ scale: 0.94 }}
+        transition={{ delay: 1.2, type: 'spring', stiffness: 260, damping: 22 }}
         aria-label={`WhatsApp de ${config.brandName}`}
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_30px_rgba(34,211,238,0.5)]"
+        className="pressable fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_24px_rgba(34,211,238,0.35)]"
       >
         <MessageCircle size={26} strokeWidth={2.2} />
       </motion.a>
@@ -83,6 +86,17 @@ export default function App() {
     if (isAdmin) window.scrollTo(0, 0)
   }, [isAdmin])
 
+  // Enlaces directos del tipo https://web.novasystec.pro/#planes o #faq
+  useEffect(() => {
+    const raw = window.location.hash
+    if (!raw || raw === '#admin') return
+    const id = decodeURIComponent(raw.slice(1))
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 200)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   if (isAdmin)
     return (
       <Suspense
@@ -96,5 +110,9 @@ export default function App() {
       </Suspense>
     )
 
-  return <MainSite />
+  return (
+    <MotionConfig reducedMotion="user">
+      <MainSite />
+    </MotionConfig>
+  )
 }

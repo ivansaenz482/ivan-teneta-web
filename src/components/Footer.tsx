@@ -1,34 +1,32 @@
-import { Sparkles, MessageCircle, Mail, ArrowUp } from 'lucide-react'
+import { MessageCircle, Mail, ArrowUp } from 'lucide-react'
 import { useConfig } from '../lib/config'
+import { PROFILE } from '../data'
 import { TikTokIcon, InstagramIcon } from './icons'
 import ResolvedImage from './ResolvedImage'
+import BrandWordmark from './BrandWordmark'
 
 export default function Footer() {
   const { config, waLink, recordWhatsappClick } = useConfig()
-
-  const logo = config.logoImage ? (
-    <ResolvedImage
-      src={config.logoImage}
-      alt={config.brandName}
-      className="h-10 w-10 rounded-xl object-cover"
-    />
-  ) : (
-    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
-      <Sparkles size={22} strokeWidth={2.4} />
-    </span>
-  )
+  const domain = PROFILE.domain.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
   return (
     <footer className="border-t border-aqua-500/15 bg-ink-950 pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-7xl px-6 py-12">
-        <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
-          <a href="#inicio" className="flex items-center gap-2">
-            {logo}
-            <span className="font-display text-lg font-bold text-white">
-              {config.brandName.split(' ')[0]}{' '}
-              <span className="text-aqua-gradient">
-                {config.brandName.split(' ').slice(1).join(' ')}
-              </span>
+        <div className="flex flex-col items-center justify-between gap-8 lg:flex-row">
+          <a href="#inicio" className="flex items-center gap-3">
+            <ResolvedImage
+              src={config.logoImage || PROFILE.logo}
+              alt={`Logo de ${config.brandName}`}
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-2xl object-cover ring-1 ring-aqua-400/25"
+            />
+            <span className="flex flex-col">
+              <BrandWordmark
+                name={config.brandName}
+                className="font-display text-lg font-bold tracking-tight"
+              />
+              <span className="text-xs text-zinc-500">{domain}</span>
             </span>
           </a>
 
@@ -50,7 +48,7 @@ export default function Footer() {
               rel="noopener noreferrer"
               onClick={recordWhatsappClick}
               aria-label="WhatsApp"
-              className="neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
+              className="pressable neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
             >
               <MessageCircle size={20} />
             </a>
@@ -60,7 +58,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
-                className="neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
+                className="pressable neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
               >
                 <TikTokIcon size={20} />
               </a>
@@ -71,7 +69,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
+                className="pressable neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
               >
                 <InstagramIcon size={20} />
               </a>
@@ -79,14 +77,14 @@ export default function Footer() {
             <a
               href={`mailto:${config.email}`}
               aria-label="Correo"
-              className="neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
+              className="pressable neon-border flex h-11 w-11 items-center justify-center rounded-xl text-aqua-400"
             >
               <Mail size={20} />
             </a>
             <a
               href="#inicio"
               aria-label="Volver arriba"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950"
+              className="pressable flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950"
             >
               <ArrowUp size={20} />
             </a>

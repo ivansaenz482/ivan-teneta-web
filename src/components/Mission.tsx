@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
-import { Eye, Rocket, ShieldCheck, Cpu, HeartHandshake, BadgeCheck } from 'lucide-react'
-import GradientText from './reactbits/GradientText'
+import { Eye, Rocket, ShieldCheck, Cpu, HeartHandshake, BadgeCheck, Target } from 'lucide-react'
+import SectionHeading from './SectionHeading'
+
+const ease = [0.23, 1, 0.32, 1] as const
 
 const pillars = [
   {
@@ -31,40 +33,41 @@ export default function Mission() {
 
       <div className="relative mx-auto max-w-7xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
+          transition={{ duration: 0.55, ease }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-aqua-500/40 bg-aqua-500/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-aqua-400">
-            Visión y Misión
-          </span>
-          <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-5xl">
-            <GradientText>Nuestra razón de ser</GradientText>
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-zinc-400">
-            Construimos tecnología con propósito: cada sistema deja una empresa más simple,
-            moderna y rentable.
-          </p>
+          <SectionHeading
+            label="Visión y Misión"
+            icon={Target}
+            title={
+              <>
+                Nuestra <span className="text-aqua-gradient">razón de ser</span>
+              </>
+            }
+            description="Construimos tecnología con propósito: cada sistema deja una empresa más simple, moderna y rentable."
+          />
         </motion.div>
 
-        <div className="mt-16 grid gap-6 md:grid-cols-2">
+        <div className="mt-14 grid gap-5 md:grid-cols-2">
           {pillars.map((pillar, i) => {
             const Icon = pillar.icon
             return (
               <motion.article
                 key={pillar.title}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: i * 0.12 }}
-                className="neon-border relative flex flex-col rounded-3xl bg-ink-900/80 p-8 backdrop-blur sm:p-10"
+                transition={{ duration: 0.45, delay: i * 0.08, ease }}
+                className="relative flex flex-col rounded-3xl border border-white/10 bg-ink-900/70 p-8 backdrop-blur transition-colors duration-200 hover:border-aqua-400/35 sm:p-10"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_24px_rgba(250,204,21,0.3)]">
-                  <Icon size={26} strokeWidth={2.2} />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
+                  <Icon size={24} strokeWidth={2.2} />
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-bold text-white">{pillar.title}</h3>
+                <h3 className="mt-6 font-display text-2xl font-bold tracking-tight text-white">
+                  {pillar.title}
+                </h3>
                 <p className="mt-3 leading-relaxed text-zinc-400">{pillar.text}</p>
               </motion.article>
             )
@@ -72,18 +75,18 @@ export default function Mission() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-3"
+          transition={{ duration: 0.45, delay: 0.12, ease }}
+          className="mt-9 flex flex-wrap items-center justify-center gap-3"
         >
           {values.map((value) => {
             const Icon = value.icon
             return (
               <span
                 key={value.label}
-                className="inline-flex items-center gap-2 rounded-full border border-aqua-500/25 bg-aqua-500/5 px-5 py-2.5 text-sm font-semibold text-zinc-200"
+                className="inline-flex items-center gap-2 rounded-full border border-aqua-500/20 bg-aqua-500/[0.06] px-5 py-2.5 text-sm font-semibold text-zinc-200"
               >
                 <Icon size={16} className="text-aqua-400" />
                 {value.label}

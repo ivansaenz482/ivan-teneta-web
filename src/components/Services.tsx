@@ -7,6 +7,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { SERVICES } from '../data'
+import SectionHeading from './SectionHeading'
+
+const ease = [0.23, 1, 0.32, 1] as const
 
 const ICONS: Record<string, LucideIcon> = {
   receipt: ReceiptText,
@@ -20,40 +23,39 @@ export default function Services() {
     <section id="servicios" className="relative py-24">
       <div className="mx-auto max-w-7xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
+          transition={{ duration: 0.55, ease }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-aqua-500/40 bg-aqua-500/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-aqua-400">
-            Servicios
-          </span>
-          <h2 className="mt-6 font-display text-3xl font-bold sm:text-5xl">
-            Soluciones <span className="text-aqua-gradient">tecnológicas</span> de alto nivel
-          </h2>
-          <p className="mt-4 text-lg text-zinc-400">
-            Todo lo que tu negocio necesita para crecer, automatizado y con calidad profesional.
-          </p>
+          <SectionHeading
+            label="Servicios"
+            title={
+              <>
+                Soluciones <span className="text-aqua-gradient">tecnológicas</span> de alto nivel
+              </>
+            }
+            description="Todo lo que tu negocio necesita para crecer, automatizado y con calidad profesional."
+          />
         </motion.div>
 
-        <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((service, i) => {
             const Icon = ICONS[service.icon]
             return (
               <motion.article
                 key={service.id}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: i * 0.12 }}
-                className="neon-border group relative flex flex-col rounded-2xl bg-ink-900/80 p-7 backdrop-blur"
+                transition={{ duration: 0.45, delay: i * 0.07, ease }}
+                className="group relative flex flex-col rounded-2xl border border-white/10 bg-ink-900/70 p-6 backdrop-blur transition-colors duration-200 hover:border-aqua-400/40 sm:p-7"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_24px_rgba(250,204,21,0.35)]">
-                  <Icon size={26} strokeWidth={2.2} />
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
+                  <Icon size={24} strokeWidth={2.2} />
                 </div>
 
-                <h3 className="mt-6 font-display text-xl font-semibold text-white">
+                <h3 className="mt-5 font-display text-xl font-semibold text-white">
                   {service.title}
                 </h3>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">

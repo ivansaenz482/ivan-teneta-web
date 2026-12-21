@@ -16,6 +16,10 @@
   --color-aqua-600: #0891b2;
   --color-aqua-700: #0e7490;
 
+  --color-flame-300: #fdba74;
+  --color-flame-400: #fb923c;
+  --color-flame-500: #f97316;
+
   --animate-marquee: marquee 40s linear infinite;
   --animate-kenburns: kenburns 9s ease-in-out infinite alternate;
   --animate-float: float 6s ease-in-out infinite;
@@ -34,8 +38,14 @@
   }
 }
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -59,6 +69,11 @@ body {
   color: #05070d;
 }
 
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-aqua-400);
+  outline-offset: 3px;
+}
+
 /* Scrollbar profesional */
 ::-webkit-scrollbar {
   width: 10px;
@@ -74,8 +89,8 @@ body {
 /* Grid de fondo sutil */
 .bg-grid {
   background-image:
-    linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+    linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
@@ -87,17 +102,35 @@ body {
   color: transparent;
 }
 
+/* Botones y enlaces pulsables: respuesta inmediata al presionar */
+.pressable {
+  touch-action: manipulation;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
 /* Borde resaltable tipo neon */
 .neon-border {
   position: relative;
-  border: 1px solid rgba(34, 211, 238, 0.35);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
-.neon-border:hover {
-  border-color: rgba(34, 211, 238, 0.9);
-  box-shadow:
-    0 0 0 1px rgba(34, 211, 238, 0.5),
-    0 0 24px rgba(34, 211, 238, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .neon-border:hover {
+    border-color: rgba(34, 211, 238, 0.65);
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.18),
+      0 0 28px rgba(34, 211, 238, 0.12);
+  }
 }
 
 /* Impresión: solo se imprime la tarjeta QR */
@@ -117,5 +150,26 @@ body {
     max-width: 420px;
     box-shadow: none !important;
     border-radius: 0;
+  }
+}
+
+/* Accesibilidad y móvil */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-kenburns,
+  .animate-float {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Evita que iOS haga zoom automático al enfocar un campo */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }

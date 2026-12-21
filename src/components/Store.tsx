@@ -5,6 +5,7 @@ import { useConfig } from '../lib/config'
 import SpotlightCard from './reactbits/SpotlightCard'
 import ShinyText from './reactbits/ShinyText'
 import ResolvedImage from './ResolvedImage'
+import SectionHeading from './SectionHeading'
 import { TikTokIcon, InstagramIcon } from './icons'
 import type { Product } from '../data'
 
@@ -18,7 +19,7 @@ const filters = (categories: { id: string; name: string }[]) => [
 function tagBadge(tag?: string) {
   if (tag === 'Popular')
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-950">
+      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-flame-300 to-flame-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-950">
         <Flame size={11} /> {tag}
       </span>
     )
@@ -154,7 +155,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => recordOrder(product.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-aqua-400 to-aqua-600 px-3 py-2 text-xs font-semibold text-ink-950 transition-transform hover:scale-105 sm:text-sm"
+              className="pressable inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-aqua-400 to-aqua-600 px-3 py-2 text-xs font-semibold text-ink-950 sm:text-sm"
             >
               <MessageCircle size={14} />
               Pedir
@@ -179,39 +180,40 @@ export default function Store() {
     <section id="tienda" className="relative overflow-hidden py-24">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-0 top-1/4 h-[360px] w-[360px] rounded-full bg-aqua-500/10 blur-[130px]" />
-        <div className="absolute bottom-0 right-0 h-[360px] w-[360px] rounded-full bg-fuchsia-500/10 blur-[130px]" />
+        <div className="absolute bottom-0 right-0 h-[360px] w-[360px] rounded-full bg-flame-500/[0.05] blur-[130px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center"
+          transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-aqua-500/40 bg-aqua-500/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-aqua-400">
-            <ShoppingCart size={14} />
-            Tienda Virtual
-          </span>
-          <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-5xl">
-            <ShinyText text={config.storeName} className="text-[1em]" />{' '}
-            <span className="text-aqua-gradient">{config.storeTagline}</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-zinc-400 sm:text-lg">
-            {config.storeSubtitle}
-          </p>
+          <SectionHeading
+            label="Tienda virtual"
+            icon={ShoppingCart}
+            title={
+              <>
+                <ShinyText text={config.storeName} className="text-[1em]" />{' '}
+                <span className="text-aqua-gradient">{config.storeTagline}</span>
+              </>
+            }
+            description={config.storeSubtitle}
+          />
         </motion.div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           {filterOptions.map((f) => (
             <button
               key={f.key}
+              type="button"
               onClick={() => setFilter(f.key)}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
+              aria-pressed={filter === f.key}
+              className={`pressable rounded-full px-5 py-2.5 text-sm font-semibold ${
                 filter === f.key
-                  ? 'bg-gradient-to-r from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_0_20px_rgba(34,211,238,0.35)]'
-                  : 'neon-border text-zinc-300 hover:text-white'
+                  ? 'bg-gradient-to-r from-aqua-400 to-aqua-600 text-ink-950 shadow-[0_8px_24px_rgba(34,211,238,0.22)]'
+                  : 'neon-border bg-white/[0.02] text-zinc-300 hover:text-white'
               }`}
             >
               {f.label}
@@ -219,11 +221,18 @@ export default function Store() {
           ))}
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {products.map((product, i) => (
-            <ProductCard key={product.id} product={product} index={i} />
-          ))}
-        </div>
+        {products.length > 0 ? (
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {products.map((product, i) => (
+              <ProductCard key={product.id} product={product} index={i} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-12 rounded-2xl border border-white/10 bg-ink-900/60 px-6 py-10 text-center text-sm text-zinc-400">
+            No hay productos en esta categoría por ahora. Escríbenos por WhatsApp para consultar
+            disponibilidad.
+          </p>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -240,7 +249,7 @@ export default function Store() {
               href={waLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="neon-border inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-8 py-3.5 font-semibold text-ink-950"
+              className="pressable inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-8 py-3.5 font-semibold text-ink-950"
             >
               <MessageCircle size={18} />
               Hablar por WhatsApp
@@ -251,7 +260,7 @@ export default function Store() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
-                className="neon-border flex h-12 w-12 items-center justify-center rounded-xl text-aqua-400 transition-colors hover:text-white"
+                className="pressable neon-border flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.02] text-aqua-400 transition-colors hover:text-white"
               >
                 <TikTokIcon size={20} />
               </a>
@@ -262,7 +271,7 @@ export default function Store() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="neon-border flex h-12 w-12 items-center justify-center rounded-xl text-aqua-400 transition-colors hover:text-white"
+                className="pressable neon-border flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.02] text-aqua-400 transition-colors hover:text-white"
               >
                 <InstagramIcon size={20} />
               </a>

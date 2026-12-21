@@ -57,7 +57,7 @@ function buildDefaults(): SiteConfig {
     tiktok: PROFILE.tiktok,
     instagram: PROFILE.instagram,
     adminPassword: 'admin123',
-    logoImage: '',
+    logoImage: PROFILE.logo,
     visits: 0,
     whatsappClicks: 0,
     categories: CATEGORIES,
@@ -93,7 +93,7 @@ function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): Sit
     products = defaultProducts
   }
 
-  return {
+  const merged: SiteConfig = {
     ...defaults,
     ...stored,
     categories:
@@ -104,6 +104,22 @@ function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): Sit
     productViews: stored.productViews ?? defaults.productViews,
     orders: stored.orders ?? defaults.orders,
   }
+
+  // Migración de marca: datos guardados antes del cambio a NovaSystec.
+  if (!merged.brandName || /^novasys(\s+digital)?$/i.test(merged.brandName.trim())) {
+    merged.brandName = defaults.brandName
+  }
+  if (!merged.logoImage) {
+    merged.logoImage = defaults.logoImage
+  }
+  if (/novasysdigital/i.test(merged.tiktok)) {
+    merged.tiktok = defaults.tiktok
+  }
+  if (/novasysdigital/i.test(merged.instagram)) {
+    merged.instagram = defaults.instagram
+  }
+
+  return merged
 }
 
 async function compressImagesInConfig(

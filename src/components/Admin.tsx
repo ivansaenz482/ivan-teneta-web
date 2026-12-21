@@ -34,7 +34,7 @@ import {
   friendlyUploadError,
 } from '../lib/cloud'
 import ResolvedImage from './ResolvedImage'
-import type { Product } from '../data'
+import { PROFILE, type Product } from '../data'
 
 function Field({
   label,
@@ -852,15 +852,13 @@ function SocialTab() {
         <Field label="Logo de la marca (aparece en el menú y pie de página)">
           <div className="mt-1">
             <ImageInput
-              value={config.logoImage || `data:image/svg+xml;utf8,${encodeURIComponent(
-                `<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' rx='16' fill='#22d3ee'/><text x='40' y='52' font-size='40' text-anchor='middle'>✦</text></svg>`
-              )}`}
+              value={config.logoImage || PROFILE.logo}
               onChange={(dataUri) => set({ logoImage: dataUri })}
               onReset={() => {
                 if (isImageRef(config.logoImage)) void deleteStoredImage(config.logoImage)
-                set({ logoImage: '' })
+                set({ logoImage: PROFILE.logo })
               }}
-              onResetAvailable={isImageRef(config.logoImage)}
+              onResetAvailable={config.logoImage !== PROFILE.logo}
             />
           </div>
         </Field>

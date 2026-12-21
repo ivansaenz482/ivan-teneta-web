@@ -1,5 +1,9 @@
 import { motion } from 'framer-motion'
 import { GraduationCap, Award, Target, HeartHandshake, Sparkles } from 'lucide-react'
+import { useConfig } from '../lib/config'
+import BrandWordmark from './BrandWordmark'
+
+const ease = [0.23, 1, 0.32, 1] as const
 
 const highlights = [
   {
@@ -25,62 +29,64 @@ const highlights = [
 ]
 
 export default function About() {
+  const { config } = useConfig()
+
   return (
     <section id="acerca" className="relative py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55, ease }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-aqua-500/40 bg-aqua-500/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-aqua-400">
-              <Sparkles size={14} />
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-aqua-400">
+              <Sparkles size={16} strokeWidth={2.2} />
               Sobre nosotros
-            </span>
-            <h2 className="mt-6 font-display text-3xl font-bold text-white sm:text-5xl">
-              NovaSys <span className="text-aqua-gradient">Digital</span>
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
+              <BrandWordmark name={config.brandName} />
             </h2>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-aqua-400/40 bg-aqua-500/10 px-4 py-2 font-semibold text-aqua-300">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-xl border border-aqua-400/25 bg-aqua-500/10 px-4 py-2 text-sm font-semibold text-aqua-200">
               <GraduationCap size={18} />
               Liderado por un Ingeniero en Tecnología de la Información
             </div>
-            <p className="mt-6 text-lg leading-relaxed text-zinc-400">
-              En NovaSys Digital transformamos negocios a través de soluciones digitales hechas a
-              la medida. Diseñamos sistemas de facturación y contabilidad que eliminan el trabajo
-              manual, y desarrollamos páginas web y aplicaciones móviles que posicionan a las
-              empresas en el mundo digital.
+            <p className="mt-6 text-base leading-relaxed text-zinc-400 sm:text-lg">
+              En {config.brandName} transformamos negocios a través de soluciones digitales hechas
+              a la medida. Diseñamos sistemas de facturación y contabilidad que eliminan el
+              trabajo manual, y desarrollamos páginas web y aplicaciones móviles que posicionan a
+              las empresas en el mundo digital.
             </p>
-            <p className="mt-4 text-lg leading-relaxed text-zinc-400">
+            <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
               Nuestro compromiso: entregar soluciones impecables, con bordes claros, funcionalidad
               precisa y una experiencia de usuario que hable por sí sola.
             </p>
 
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="mt-9 flex flex-wrap gap-4">
               <a
                 href="#contacto"
-                className="neon-border inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-7 py-3.5 font-semibold text-ink-950"
+                className="pressable inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 px-7 py-3.5 font-semibold text-ink-950"
               >
                 Hablemos de tu proyecto
               </a>
             </div>
           </motion.div>
 
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
             {highlights.map((item, i) => {
               const Icon = item.icon
               return (
                 <motion.div
                   key={item.title}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-60px' }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="neon-border rounded-2xl bg-ink-900/80 p-6 backdrop-blur"
+                  transition={{ duration: 0.45, delay: i * 0.07, ease }}
+                  className="rounded-2xl border border-white/10 bg-ink-900/70 p-6 backdrop-blur transition-colors duration-200 hover:border-aqua-400/35"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
-                    <Icon size={24} strokeWidth={2.2} />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
+                    <Icon size={22} strokeWidth={2.2} />
                   </div>
                   <h3 className="mt-4 font-display text-lg font-semibold text-white">
                     {item.title}
