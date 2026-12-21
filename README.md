@@ -13,11 +13,15 @@ y publicación automática en **Railway**.
 
 - **Landing profesional**: héroe, servicios, tecnologías, galería, quiénes somos, misión y contacto.
 - **Planes y paquetes**: cuatro planes (facturación, contabilidad, web y app/sistema a medida)
-  que se cotizan según alcance, con botón directo a WhatsApp para cada uno.
+  con precios referenciales de lanzamiento en USD para Ecuador/Guayaquil y botón directo a
+  WhatsApp para cada uno.
+- **Cómo trabajamos**: proceso en cuatro pasos (conversación, propuesta, implementación y acompañamiento).
 - **Preguntas frecuentes**: acordeón con respuestas y datos estructurados `FAQPage` para SEO.
-- **Tienda virtual**: productos con categorías, filtros, precios, etiquetas e imágenes propias,
-  con pedido directo por WhatsApp.
+- **Tienda virtual**: productos con categorías, filtros, precios referenciales, etiquetas e
+  imágenes propias, con pedido directo por WhatsApp.
 - **Formulario de contacto**: arma el mensaje y abre WhatsApp listo para enviar.
+- **Barra móvil de acción**: botones fijos de llamada y WhatsApp en celulares.
+- **Páginas legales**: Política de privacidad (`#privacidad`) y Términos y condiciones (`#terminos`).
 - **Panel de administración** (`#admin`): dashboard con estadísticas, gestión de productos,
   categorías, redes sociales y logo. Protegido con contraseña.
 - **Sincronización en la nube**: el contenido de la tienda se guarda en **Firebase Firestore**
@@ -141,7 +145,8 @@ que Railway asigna (`PORT`, por defecto `8080`), con fallback de SPA y cabeceras
 
 ```
 public/
-  images/logo-novasystec.png   # Logo principal de la marca
+  images/logo-novasystec.webp  # Logo principal de la marca
+  images/project*.webp         # Imágenes optimizadas del portafolio
   favicon.png                  # Favicon
   apple-touch-icon.png         # Icono iOS
   og-image.jpg                 # Imagen para redes sociales (1200×630)

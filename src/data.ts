@@ -2,7 +2,7 @@ export const PROFILE = {
   name: 'NovaSystec',
   shortName: 'NST',
   domain: 'https://web.novasystec.pro',
-  logo: 'images/logo-novasystec.png',
+  logo: 'images/logo-novasystec.webp',
   title: 'Ingeniero en Tecnología de la Información',
   slogan: 'Digitalizamos y automatizamos tu negocio con sistemas de vanguardia.',
   whatsapp: '0985136117',
@@ -34,6 +34,7 @@ export type Product = {
   name: string
   category: string
   price: number
+  priceNote?: string
   emoji: string
   image: string
   images?: string[]
@@ -41,12 +42,14 @@ export type Product = {
   tag?: 'Nuevo' | 'Popular' | 'Oferta'
 }
 
+// Precios referenciales de lanzamiento para Ecuador (Guayaquil), en USD.
 export const PRODUCTS: Omit<Product, 'image'>[] = [
   {
     id: 'soporte-1',
     name: 'Soporte Técnico Mensual',
     category: 'soporte',
-    price: 0,
+    price: 25,
+    priceNote: '/mes',
     emoji: '🛠️',
     description: 'Atención remota y presencial para tus equipos durante todo el mes.',
     tag: 'Popular',
@@ -55,7 +58,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'soporte-2',
     name: 'Instalación de Sistema de Facturación',
     category: 'soporte',
-    price: 0,
+    price: 99,
     emoji: '🧾',
     description: 'Configuración e implementación completa en tu negocio.',
   },
@@ -63,7 +66,8 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'soporte-3',
     name: 'Mantenimiento de Equipos',
     category: 'soporte',
-    price: 0,
+    price: 20,
+    priceNote: '/equipo',
     emoji: '🔧',
     description: 'Limpieza, actualización y optimización de tu computadora.',
   },
@@ -71,7 +75,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'soporte-4',
     name: 'Soporte Remoto Rápido',
     category: 'soporte',
-    price: 0,
+    price: 10,
     emoji: '💻',
     description: 'Resolución de problemas en línea sin salir de tu oficina.',
   },
@@ -79,7 +83,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'software-1',
     name: 'Página Web Profesional',
     category: 'software',
-    price: 0,
+    price: 199,
     emoji: '🌐',
     description: 'Diseño moderno, responsivo y optimizado para tu negocio.',
     tag: 'Popular',
@@ -88,7 +92,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'software-2',
     name: 'Sistema de Contabilidad Digital',
     category: 'software',
-    price: 0,
+    price: 149,
     emoji: '📊',
     description: 'Gestiona tu contabilidad en línea con reportes automáticos.',
   },
@@ -96,7 +100,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'software-3',
     name: 'Aplicación Móvil de Gestión',
     category: 'software',
-    price: 0,
+    price: 499,
     emoji: '📱',
     description: 'Tu negocio al alcance de un toque, en iOS y Android.',
     tag: 'Nuevo',
@@ -105,7 +109,7 @@ export const PRODUCTS: Omit<Product, 'image'>[] = [
     id: 'software-4',
     name: 'Sistema de Inventario y Ventas',
     category: 'software',
-    price: 0,
+    price: 249,
     emoji: '🗂️',
     description: 'Control de stock, ventas y reportes en tiempo real.',
   },
@@ -116,14 +120,14 @@ export const PROJECTS = [
     id: 1,
     title: 'Sistema de Facturación Electrónica',
     category: 'Facturación',
-    image: 'images/project1.jpg',
+    image: 'images/project1.webp',
     description: 'Comprobantes autorizados, inventarios y reportes fiscales en tiempo real.',
   },
   {
     id: 2,
     title: 'Plataforma Contable Integral',
     category: 'Contabilidad',
-    image: 'images/project2.jpg',
+    image: 'images/project2.webp',
     description:
       'Libro diario, mayor, balances, conciliaciones bancarias y cálculo de impuestos automatizados.',
   },
@@ -131,14 +135,14 @@ export const PROJECTS = [
     id: 3,
     title: 'Sitio Web Corporativo',
     category: 'Páginas Web',
-    image: 'images/project3.jpg',
+    image: 'images/project3.webp',
     description: 'Diseño premium, tiendas en línea y posicionamiento en buscadores.',
   },
   {
     id: 4,
     title: 'Aplicación Móvil de Gestión',
     category: 'Apps Móviles',
-    image: 'images/project4.jpg',
+    image: 'images/project4.webp',
     description: 'Apps Android e iOS con interfaz moderna y experiencia fluida.',
   },
 ]
@@ -148,16 +152,21 @@ export type Plan = {
   title: string
   icon: 'receipt' | 'calculator' | 'globe' | 'smartphone'
   tagline: string
+  price: number
+  priceNote: string
   features: string[]
   message: string
 }
 
+// Precios referenciales de lanzamiento para Ecuador (Guayaquil), en USD.
 export const PLANS: Plan[] = [
   {
     id: 'facturacion',
     title: 'Facturación electrónica',
     icon: 'receipt',
     tagline: 'Para emitir comprobantes y controlar tus ventas sin trabajo manual.',
+    price: 99,
+    priceNote: 'implementación',
     features: [
       'Instalación y configuración',
       'Comprobantes autorizados',
@@ -173,6 +182,8 @@ export const PLANS: Plan[] = [
     title: 'Contabilidad digital',
     icon: 'calculator',
     tagline: 'Para ordenar tus finanzas y cerrar el mes con información clara.',
+    price: 149,
+    priceNote: 'implementación',
     features: [
       'Libro diario y mayor',
       'Conciliaciones bancarias',
@@ -188,6 +199,8 @@ export const PLANS: Plan[] = [
     title: 'Página web profesional',
     icon: 'globe',
     tagline: 'Para que tus clientes te encuentren y te contacten fácilmente.',
+    price: 199,
+    priceNote: 'pago único',
     features: [
       'Diseño web a medida',
       'Adaptada a celulares y PC',
@@ -203,6 +216,8 @@ export const PLANS: Plan[] = [
     title: 'App o sistema a medida',
     icon: 'smartphone',
     tagline: 'Para digitalizar procesos específicos de tu operación.',
+    price: 499,
+    priceNote: 'proyecto',
     features: [
       'Android e iOS',
       'Interfaz clara y fácil de usar',
@@ -244,7 +259,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: '¿Cómo se calcula el precio?',
     answer:
-      'Cada proyecto se cotiza según su alcance: módulos, usuarios, integraciones y tiempo de implementación. Escríbenos por WhatsApp y te enviamos una propuesta sin compromiso.',
+      'Publicamos precios referenciales de lanzamiento en USD, sin IVA. El valor final se calcula según el alcance: módulos, usuarios, integraciones y tiempo de implementación. Escríbenos por WhatsApp y te enviamos una propuesta sin compromiso.',
   },
   {
     question: '¿Cuánto tarda la implementación?',

@@ -102,7 +102,20 @@ function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): Sit
   if (stored.products !== undefined) {
     products = (Array.isArray(stored.products) ? stored.products : []).map((p) => {
       const def = defaultProducts.find((d) => d.id === p.id)
-      return def ? { ...def, ...p } : p
+      if (!def) return p
+      const merged = { ...def, ...p }
+      // Migración: los productos antiguos tenían precio 0 y un placeholder SVG simple.
+      if (merged.price === 0 && def.price > 0) merged.price = def.price
+      if (!merged.priceNote && def.priceNote) merged.priceNote = def.priceNote
+      if (
+        typeof merged.image === 'string' &&
+        merged.image.startsWith('data:image/svg+xml') &&
+        def.image.startsWith('data:image/svg+xml') &&
+        merged.image !== def.image
+      ) {
+        merged.image = def.image
+      }
+      return merged
     })
   } else {
     products = defaultProducts
@@ -124,7 +137,7 @@ function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): Sit
   if (!merged.brandName || /^novasys(\s+digital)?$/i.test(merged.brandName.trim())) {
     merged.brandName = defaults.brandName
   }
-  if (!merged.logoImage) {
+  if (!merged.logoImage || /^\/?images\/logo-novasystec\.png$/i.test(merged.logoImage)) {
     merged.logoImage = defaults.logoImage
   }
   if (/novasysdigital/i.test(merged.tiktok)) {

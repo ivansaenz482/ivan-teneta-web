@@ -147,8 +147,15 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             {product.description}
           </p>
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <div className="font-display text-lg font-bold text-aqua-gradient">
-              ${product.price}
+            <div className="flex items-baseline gap-1">
+              <span className="font-display text-lg font-bold text-aqua-gradient">
+                ${product.price}
+              </span>
+              {product.priceNote && (
+                <span className="text-[11px] font-medium text-zinc-400">
+                  {product.priceNote}
+                </span>
+              )}
             </div>
             <a
               href={orderLink(product)}
@@ -242,7 +249,8 @@ export default function Store() {
           className="mt-14 flex flex-col items-center gap-3 text-center"
         >
           <p className="text-sm text-zinc-400">
-            ¿Buscas otro producto o venta por mayor? Escríbenos y te ayudamos.
+            ¿Buscas otro producto o venta por mayor? Escríbenos y te ayudamos. Precios
+            referenciales en USD; no incluyen IVA (15%).
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a

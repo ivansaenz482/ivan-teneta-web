@@ -10,7 +10,7 @@ export default function Footer() {
   const domain = PROFILE.domain.replace(/^https?:\/\//, '').replace(/\/$/, '')
 
   return (
-    <footer className="border-t border-aqua-500/15 bg-ink-950 pb-[env(safe-area-inset-bottom)]">
+    <footer className="border-t border-aqua-500/15 bg-ink-950 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-7xl px-6 py-12">
         <div className="flex flex-col items-center justify-between gap-8 lg:flex-row">
           <a href="#inicio" className="flex items-center gap-3">
@@ -30,9 +30,20 @@ export default function Footer() {
             </span>
           </a>
 
-          <p className="text-center text-sm text-zinc-400">
-            © {new Date().getFullYear()} {config.brandName}. Todos los derechos reservados.
-          </p>
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <p className="text-sm text-zinc-400">
+              © {new Date().getFullYear()} {config.brandName}. Todos los derechos reservados.
+            </p>
+            <p className="flex items-center gap-2 text-xs text-zinc-500">
+              <a href="#privacidad" className="transition-colors hover:text-aqua-400">
+                Política de privacidad
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href="#terminos" className="transition-colors hover:text-aqua-400">
+                Términos y condiciones
+              </a>
+            </p>
+          </div>
 
           <a
             href="#admin"

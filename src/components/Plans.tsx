@@ -47,7 +47,7 @@ export default function Plans() {
                 Elige por dónde <span className="text-aqua-gradient">empezar</span>
               </>
             }
-            description="Cada plan se adapta al tamaño y las necesidades de tu negocio. Revisamos tu caso y te enviamos una cotización sin compromiso."
+            description="Precios de lanzamiento en Guayaquil y todo Ecuador, en USD. Cada plan se adapta al tamaño y las necesidades de tu negocio; el valor final se confirma en la cotización."
           />
         </motion.div>
 
@@ -75,7 +75,15 @@ export default function Plans() {
                   </div>
                 </div>
 
-                <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6 lg:grid-cols-2">
+                <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="text-xs font-medium text-zinc-500">Desde</span>
+                  <span className="font-display text-3xl font-bold tracking-tight text-white">
+                    ${plan.price}
+                  </span>
+                  <span className="text-xs font-medium text-zinc-500">USD · {plan.priceNote}</span>
+                </div>
+
+                <ul className="mt-5 grid gap-2.5 border-t border-white/10 pt-5 lg:grid-cols-2">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5 text-sm text-zinc-300">
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-aqua-500/10 text-aqua-400">
@@ -107,15 +115,21 @@ export default function Plans() {
           })}
         </div>
 
-        <motion.p
+        <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, ease }}
-          className="mt-8 text-center text-sm text-zinc-500"
+          className="mt-8 space-y-1.5 text-center text-sm text-zinc-500"
         >
-          ¿No sabes qué plan elegir? Escríbenos y te orientamos según lo que necesita tu negocio.
-        </motion.p>
+          <p>
+            Precios referenciales en USD; no incluyen IVA (15%). El valor final depende del alcance
+            de tu negocio.
+          </p>
+          <p>
+            ¿No sabes qué plan elegir? Escríbenos y te orientamos según lo que necesitas.
+          </p>
+        </motion.div>
       </div>
     </section>
   )

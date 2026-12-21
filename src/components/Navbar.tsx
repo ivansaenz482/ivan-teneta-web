@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, X, MessageCircle, ShoppingCart } from 'lucide-react'
 import { useConfig } from '../lib/config'
 import { PROFILE } from '../data'
@@ -10,7 +10,7 @@ const links = [
   { href: '#inicio', label: 'Inicio' },
   { href: '#servicios', label: 'Servicios' },
   { href: '#planes', label: 'Planes' },
-  { href: '#tecnologias', label: 'Tecnologías' },
+  { href: '#proceso', label: 'Proceso' },
   { href: '#portafolio', label: 'Portafolio' },
   { href: '#acerca', label: 'Nosotros' },
   { href: '#tienda', label: 'Tienda' },
@@ -22,12 +22,32 @@ export default function Navbar() {
   const { config, waLink, recordWhatsappClick } = useConfig()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('inicio')
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, mass: 0.3 })
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const sections = links
+      .map((link) => document.getElementById(link.href.slice(1)))
+      .filter((el): el is HTMLElement => el !== null)
+    if (sections.length === 0) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        }
+      },
+      { rootMargin: '-35% 0px -60% 0px', threshold: 0 }
+    )
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
@@ -69,15 +89,26 @@ export default function Navbar() {
         </a>
 
         <div className="hidden items-center gap-5 xl:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap text-sm font-medium text-zinc-300 transition-colors hover:text-white"
-            >
-              {link.label}
-            </a>
-          ))}
+          {links.map((link) => {
+            const isActive = active === link.href.slice(1)
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative whitespace-nowrap py-1 text-sm font-medium transition-colors ${
+                  isActive ? 'text-white' : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left bg-aqua-400 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+                  style={{ transform: isActive ? 'scaleX(1)' : 'scaleX(0)' }}
+                />
+              </a>
+            )
+          })}
           <a
             href={whatsappLink}
             target="_blank"
@@ -121,6 +152,12 @@ export default function Navbar() {
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
+
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: progress }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-aqua-400 via-aqua-300 to-flame-400"
+      />
 
       <AnimatePresence>
         {open && (

@@ -64,7 +64,8 @@ export function ParallaxImage({
   imgClassName,
   speed = 0.8,
   ease = 'power2.out',
-}: ParallaxImageProps) {
+  loading = 'lazy',
+}: ParallaxImageProps & { loading?: 'lazy' | 'eager' }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
 
@@ -100,6 +101,8 @@ export function ParallaxImage({
         ref={imgRef}
         src={src}
         alt={alt}
+        loading={loading}
+        decoding="async"
         className={`h-full w-full scale-[1.12] object-cover will-change-transform ${imgClassName ?? ''}`}
       />
     </div>
