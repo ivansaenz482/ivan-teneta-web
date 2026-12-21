@@ -24,7 +24,7 @@ import {
   Star,
   X,
 } from 'lucide-react'
-import { useConfig } from '../lib/config'
+import { saveAdminPasswordToDevice, useConfig } from '../lib/config'
 import { fetchCloudStats, type FieldStats } from '../lib/cloud'
 import { BarsChart, TrendChart, RankBars, TrendLegend } from './Charts'
 import {
@@ -57,10 +57,16 @@ const inputClass =
   'w-full rounded-lg border border-white/10 bg-ink-950/80 px-3.5 py-2.5 text-sm text-white outline-none transition-colors focus:border-aqua-400'
 
 function AdminLogin() {
-  const { config } = useConfig()
+  const { config, waLink, recordWhatsappClick } = useConfig()
+  const [mode, setMode] = useState<'login' | 'recover'>('login')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState(false)
+
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showNew, setShowNew] = useState(false)
+  const [recoverError, setRecoverError] = useState('')
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -73,58 +79,199 @@ function AdminLogin() {
     }
   }
 
+  const openRecovery = () => {
+    setMode('recover')
+    setPassword('')
+    setError(false)
+    setNewPassword('')
+    setConfirmPassword('')
+    setRecoverError('')
+    setShowNew(false)
+  }
+
+  const backToLogin = () => {
+    setMode('login')
+    setNewPassword('')
+    setConfirmPassword('')
+    setRecoverError('')
+    setShowNew(false)
+  }
+
+  const recoverSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (newPassword.length < 4) {
+      setRecoverError('La nueva contraseña debe tener al menos 4 caracteres.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setRecoverError('Las contraseñas no coinciden.')
+      return
+    }
+    if (!saveAdminPasswordToDevice(newPassword)) {
+      setRecoverError(
+        'No se pudo guardar la contraseña en este navegador. Inténtalo de nuevo o pide ayuda por WhatsApp.'
+      )
+      return
+    }
+    sessionStorage.setItem('modogym_admin_auth', '1')
+    window.location.reload()
+  }
+
+  const recoverMessage = waLink(
+    'Hola, olvidé la contraseña del panel de administración de NovaSystec. Necesito ayuda para recuperarla.'
+  )
+
   return (
-    <div className="flex min-h-screen min-h-[100svh] items-center justify-center bg-grid px-4">
+    <div className="flex min-h-screen min-h-[100svh] items-center justify-center bg-grid px-4 py-10">
       <div className="neon-border w-full max-w-sm rounded-2xl bg-ink-900/90 p-8 backdrop-blur">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-aqua-400 to-aqua-600 text-ink-950">
-          <Lock size={26} />
+          {mode === 'login' ? <Lock size={26} /> : <KeyRound size={26} />}
         </div>
         <h1 className="mt-5 text-center font-display text-2xl font-bold text-white">
-          Panel de Administración
+          {mode === 'login' ? 'Panel de Administración' : 'Recuperar contraseña'}
         </h1>
-        <p className="mt-1 text-center text-sm text-zinc-400">
-          Ingresa la contraseña para continuar.
-        </p>
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <Field label="Contraseña">
-            <div className="relative">
-              <input
-                type={show ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className={inputClass}
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShow((v) => !v)}
-                aria-label="Mostrar contraseña"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"
-              >
-                {show ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </Field>
-
-          {error && (
-            <p className="text-sm font-medium text-rose-400">
-              Contraseña incorrecta. Intenta de nuevo.
+        {mode === 'login' ? (
+          <>
+            <p className="mt-1 text-center text-sm text-zinc-400">
+              Ingresa la contraseña para continuar.
             </p>
-          )}
 
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 py-3 font-semibold text-ink-950 transition-transform hover:scale-[1.02]"
-          >
-            Entrar
-          </button>
-        </form>
+            <form onSubmit={submit} className="mt-6 space-y-4">
+              <Field label="Contraseña">
+                <div className="relative">
+                  <input
+                    type={show ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className={inputClass}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShow((v) => !v)}
+                    aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                  >
+                    {show ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </Field>
+
+              {error && (
+                <p className="text-sm font-medium text-rose-400">
+                  Contraseña incorrecta. Intenta de nuevo.
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="pressable w-full rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 py-3 font-semibold text-ink-950"
+              >
+                Entrar
+              </button>
+            </form>
+
+            <button
+              type="button"
+              onClick={openRecovery}
+              className="mt-4 w-full text-center text-sm font-medium text-aqua-300 transition-colors hover:text-aqua-200"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-center text-sm leading-relaxed text-zinc-400">
+              La contraseña del panel se guarda en este navegador. Puedes restablecerla aquí
+              mismo o pedir ayuda por WhatsApp.
+            </p>
+
+            <form onSubmit={recoverSubmit} className="mt-6 space-y-4">
+              <Field label="Nueva contraseña">
+                <div className="relative">
+                  <input
+                    type={showNew ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value)
+                      setRecoverError('')
+                    }}
+                    placeholder="Mínimo 4 caracteres"
+                    className={inputClass}
+                    autoFocus
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNew((v) => !v)}
+                    aria-label={showNew ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                  >
+                    {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </Field>
+
+              <Field label="Confirmar contraseña">
+                <input
+                  type={showNew ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value)
+                    setRecoverError('')
+                  }}
+                  placeholder="Repite la contraseña"
+                  className={inputClass}
+                  autoComplete="new-password"
+                />
+              </Field>
+
+              {recoverError && (
+                <p className="text-sm font-medium text-rose-400">{recoverError}</p>
+              )}
+
+              <button
+                type="submit"
+                className="pressable flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-aqua-400 to-aqua-600 py-3 font-semibold text-ink-950"
+              >
+                <KeyRound size={17} />
+                Guardar y entrar
+              </button>
+            </form>
+
+            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <p className="text-xs leading-relaxed text-zinc-400">
+                ¿Prefieres que te ayudemos? Escríbenos por WhatsApp y te guiamos para recuperar
+                el acceso.
+              </p>
+              <a
+                href={recoverMessage}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={recordWhatsappClick}
+                className="pressable mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-aqua-400/30 bg-aqua-500/10 px-4 py-2.5 text-sm font-semibold text-aqua-200 transition-colors hover:bg-aqua-500/15 hover:text-white"
+              >
+                <MessageCircle size={17} />
+                Pedir ayuda por WhatsApp
+              </a>
+            </div>
+
+            <button
+              type="button"
+              onClick={backToLogin}
+              className="mt-5 flex w-full items-center justify-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-aqua-400"
+            >
+              <ArrowLeft size={15} />
+              Volver a iniciar sesión
+            </button>
+          </>
+        )}
 
         <a
           href="#"
-          className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-aqua-400"
+          className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-aqua-400"
         >
           <ArrowLeft size={15} />
           Volver a la página
@@ -893,7 +1040,8 @@ function SecurityTab() {
     <div className="neon-border max-w-md rounded-2xl bg-ink-900/80 p-6">
       <h3 className="font-display text-lg font-semibold text-white">Cambiar contraseña</h3>
       <p className="mt-1 text-sm text-zinc-400">
-        Usa mínimo 4 caracteres. La contraseña se guarda solo en este navegador.
+        Usa mínimo 4 caracteres. La contraseña se guarda solo en este navegador; si la olvidas,
+        puedes restablecerla desde la pantalla de acceso con “¿Olvidaste tu contraseña?”.
       </p>
 
       <form onSubmit={submit} className="mt-5 space-y-4">

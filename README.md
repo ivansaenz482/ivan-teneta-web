@@ -129,6 +129,9 @@ que Railway asigna (`PORT`, por defecto `8080`), con fallback de SPA y cabeceras
 - Entra a `https://web.novasystec.pro/#admin` (en local: `http://localhost:5173/#admin`).
 - La contraseña por defecto es `admin123` (cámbiala en la pestaña **Seguridad**).
 - Desde ahí puedes subir imágenes, fijar precios, crear categorías y editar textos, logo y redes.
+- **Recuperar contraseña:** en la pantalla de acceso pulsa **“¿Olvidaste tu contraseña?”**.
+  Puedes restablecerla en ese mismo navegador (se guarda solo en el dispositivo) o pedir ayuda
+  por WhatsApp. La contraseña nunca se envía a la nube.
 
 > **Importante por seguridad**: cambia la contraseña por defecto. Las reglas actuales permiten
 > escritura pública para el funcionamiento del sitio estático; si quieres mayor protección,

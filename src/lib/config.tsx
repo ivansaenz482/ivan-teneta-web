@@ -81,6 +81,21 @@ function readStored(key: string): Partial<SiteConfig> | null {
   }
 }
 
+// Guarda solo la contraseña del panel en este dispositivo (para recuperación desde el login).
+// La contraseña nunca se envía a la nube; se conserva el resto de la configuración local.
+export function saveAdminPasswordToDevice(newPassword: string): boolean {
+  try {
+    const current = readStored(STORAGE_KEY) ?? {}
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...current, adminPassword: newPassword })
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
 function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): SiteConfig {
   const defaultProducts = defaults.products
   let products: Product[]
