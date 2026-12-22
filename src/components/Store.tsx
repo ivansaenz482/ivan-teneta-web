@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ShoppingCart, MessageCircle, Tag, Flame, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ShoppingCart, MessageCircle, ChevronLeft, ChevronRight, Eye } from 'lucide-react'
 import { useConfig } from '../lib/config'
 import SpotlightCard from './reactbits/SpotlightCard'
 import ShinyText from './reactbits/ShinyText'
 import ResolvedImage from './ResolvedImage'
 import SectionHeading from './SectionHeading'
+import ProductModal from './ProductModal'
+import ProductTag from './ProductTag'
 import { TikTokIcon, InstagramIcon } from './icons'
 import type { Product } from '../data'
 
@@ -16,29 +18,15 @@ const filters = (categories: { id: string; name: string }[]) => [
   ...categories.map((c) => ({ key: c.id, label: c.name })),
 ]
 
-function tagBadge(tag?: string) {
-  if (tag === 'Popular')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-flame-300 to-flame-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-950">
-        <Flame size={11} /> {tag}
-      </span>
-    )
-  if (tag === 'Nuevo')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-aqua-400 to-aqua-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-950">
-        {tag}
-      </span>
-    )
-  if (tag === 'Oferta')
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-400 to-rose-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-950">
-        <Tag size={11} /> {tag}
-      </span>
-    )
-  return null
-}
-
-function ProductCard({ product, index }: { product: Product; index: number }) {
+function ProductCard({
+  product,
+  index,
+  onOpen,
+}: {
+  product: Product
+  index: number
+  onOpen: () => void
+}) {
   const { orderLink, recordProductView, recordOrder, categoryName } = useConfig()
   const ref = useRef<HTMLDivElement>(null)
   const tracked = useRef(false)
@@ -87,9 +75,10 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
     >
       <SpotlightCard className="group flex h-full flex-col">
         <div
-          className="relative flex min-h-40 items-center justify-center overflow-hidden rounded-t-2xl bg-ink-950/60 sm:min-h-48"
+          className="relative flex min-h-40 cursor-pointer items-center justify-center overflow-hidden rounded-t-2xl bg-ink-950/60 sm:min-h-48"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
+          onClick={onOpen}
         >
           {slides.map((src, i) => (
             <ResolvedImage
@@ -102,31 +91,49 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               }`}
             />
           ))}
-          <div className="absolute left-2 top-2">{tagBadge(product.tag)}</div>
+          <div className="pointer-events-none absolute left-2 top-2 z-[2]">
+            <ProductTag tag={product.tag} />
+          </div>
+          <span className="pointer-events-none absolute bottom-2 right-2 z-[2] inline-flex items-center gap-1 rounded-full border border-white/15 bg-ink-950/75 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur sm:text-xs">
+            <Eye size={12} />
+            Ver detalle
+          </span>
 
           {slides.length > 1 && (
             <>
               <button
-                onClick={() => go(-1)}
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  go(-1)
+                }}
                 aria-label="Imagen anterior"
-                className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
+                className="absolute left-1.5 top-1/2 z-[2] -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
               >
                 <ChevronLeft size={16} />
               </button>
               <button
-                onClick={() => go(1)}
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  go(1)
+                }}
                 aria-label="Imagen siguiente"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
+                className="absolute right-1.5 top-1/2 z-[2] -translate-y-1/2 rounded-full bg-black/40 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
               >
                 <ChevronRight size={16} />
               </button>
-              <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5">
+              <div className="absolute bottom-2 left-1/2 z-[2] flex -translate-x-1/2 gap-1.5">
                 {slides.map((_, i) => (
                   <button
                     key={i}
-                    onClick={() => setCurrent(i)}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      setCurrent(i)
+                    }}
                     aria-label={`Ir a la imagen ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all ${
+                    className={`h-1.5 rounded-full transition-[width,background-color] ${
                       i === current ? 'w-4 bg-aqua-400' : 'w-1.5 bg-white/40'
                     }`}
                   />
@@ -136,13 +143,23 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+        <div
+          className="flex flex-1 cursor-pointer flex-col gap-2 p-3 sm:p-4"
+          onClick={onOpen}
+        >
           <div className="text-[10px] font-bold uppercase tracking-widest text-aqua-400">
             {categoryName(product.category)}
           </div>
-          <h3 className="font-display text-sm font-semibold leading-snug text-white sm:text-base">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpen()
+            }}
+            className="text-left font-display text-sm font-semibold leading-snug text-white transition-colors hover:text-aqua-200 sm:text-base"
+          >
             {product.name}
-          </h3>
+          </button>
           <p className="line-clamp-2 text-xs text-zinc-400 sm:text-sm">
             {product.description}
           </p>
@@ -161,7 +178,10 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
               href={orderLink(product)}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => recordOrder(product.id)}
+              onClick={(event) => {
+                event.stopPropagation()
+                recordOrder(product.id)
+              }}
               className="pressable inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-aqua-400 to-aqua-600 px-3 py-2 text-xs font-semibold text-ink-950 sm:text-sm"
             >
               <MessageCircle size={14} />
@@ -177,6 +197,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
 export default function Store() {
   const { config, waLink } = useConfig()
   const [filter, setFilter] = useState<Filter>('todos')
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
   const products = config.products.filter(
     (p) => filter === 'todos' || p.category === filter
@@ -227,11 +248,19 @@ export default function Store() {
             </button>
           ))}
         </div>
+        <p className="mt-4 text-center text-xs text-zinc-500">
+          Toca un producto para ver su descripción completa y ampliar la imagen.
+        </p>
 
         {products.length > 0 ? (
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {products.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={i}
+                onOpen={() => setSelectedProduct(product)}
+              />
             ))}
           </div>
         ) : (
@@ -287,6 +316,16 @@ export default function Store() {
           </div>
         </motion.div>
       </div>
+
+      <AnimatePresence>
+        {selectedProduct && (
+          <ProductModal
+            key={selectedProduct.id}
+            product={selectedProduct}
+            onClose={() => setSelectedProduct(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   )
 }
