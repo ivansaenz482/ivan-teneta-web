@@ -108,7 +108,7 @@ export function TrendChart({
           <polyline
             points={orders}
             fill="none"
-            stroke="#e879f9"
+            stroke="#fb923c"
             strokeWidth={2.5}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -117,7 +117,7 @@ export function TrendChart({
             <circle key={i} cx={x(i)} cy={y(d.visits)} r={2.5} fill="#22d3ee" />
           ))}
           {data.map((d, i) => (
-            <circle key={i} cx={x(i)} cy={y(d.orders)} r={2.5} fill="#e879f9" />
+            <circle key={i} cx={x(i)} cy={y(d.orders)} r={2.5} fill="#fb923c" />
           ))}
         </>
       )}
@@ -180,8 +180,8 @@ export function TrendLegend() {
         Visitas
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-fuchsia-400" />
-        Pedidos
+        <span className="h-2.5 w-2.5 rounded-full bg-flame-400" />
+        Clics en Pedir
       </span>
     </div>
   )

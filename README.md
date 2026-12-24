@@ -26,10 +26,17 @@ y publicación automática en **Railway**.
   categorías, redes sociales y logo. Protegido con contraseña.
 - **Sincronización en la nube**: el contenido de la tienda se guarda en **Firebase Firestore**
   y las imágenes en Firestore (`product_images`), por lo que se actualizan para todos los visitantes.
-- **Estadísticas en la nube**: visitas, vistas de productos y clics a WhatsApp se acumulan por
-  separado para que las visitas nunca borren los cambios del administrador. El dashboard se
-  actualiza automáticamente cada 20 segundos (y al volver a la pestaña) y cada sesión de
-  navegador cuenta como una visita.
+- **Estadísticas en la nube**: visitas, vistas de productos, clics en “Pedir” y clics a WhatsApp
+  se acumulan por separado para que las visitas nunca borren los cambios del administrador.
+  El dashboard se actualiza automáticamente cada 20 segundos (y al volver a la pestaña), cuenta
+  cada sesión de navegador como una visita y **no registra métricas desde localhost/desarrollo,
+  solo desde el sitio publicado**.
+- **Ventas confirmadas**: se registran manualmente desde el panel (producto y monto) y se
+  muestran aparte de los “Clics en Pedir”, que son solo intentos de contacto. También hay un
+  botón para **reiniciar estadísticas** con confirmación.
+- **Google Analytics 4 (opcional)**: se carga solo en producción con `VITE_GA_MEASUREMENT_ID`
+  o el `measurementId` de `firebaseConfig.ts`. Para desactivarlo, define
+  `VITE_GA_MEASUREMENT_ID` como cadena vacía en Railway y vuelve a desplegar.
 - **Marca y SEO**: logo propio, favicon, imagen Open Graph, `robots.txt`, `sitemap.xml`,
   datos estructurados JSON-LD y etiquetas canonical para `web.novasystec.pro`.
 - **Código QR**: tarjeta imprimible con el logo de la marca que enlaza a `https://web.novasystec.pro`.

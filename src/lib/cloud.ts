@@ -31,6 +31,28 @@ export type FieldStats = {
   orders: Record<string, number>
   visitsByDay: Record<string, number>
   ordersByDay: Record<string, number>
+  salesCount: number
+  salesTotal: number
+  salesByDay: Record<string, number>
+  salesCountByDay: Record<string, number>
+  salesByProduct: Record<string, number>
+  since: string | null
+}
+
+// Solo contamos estadísticas en el sitio publicado (no en localhost/desarrollo).
+export function shouldTrackStats(): boolean {
+  if (typeof window === 'undefined') return false
+  if (!import.meta.env.PROD) return false
+  const host = window.location.hostname
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '0.0.0.0' ||
+    host.endsWith('.local')
+  ) {
+    return false
+  }
+  return window.location.protocol === 'http:' || window.location.protocol === 'https:'
 }
 
 const CONFIG_DOC = 'site_config/global'
@@ -119,6 +141,7 @@ export async function fetchCloudStats(): Promise<FieldStats | null> {
     const snap = await getDoc(doc(getDb(), STATS_DOC))
     if (!snap.exists()) return null
     const d = snap.data() as Record<string, unknown>
+    const rawSince = d.statsSince
     return {
       visits: toCount(d.visits),
       whatsappClicks: toCount(d.whatsappClicks),
@@ -126,15 +149,69 @@ export async function fetchCloudStats(): Promise<FieldStats | null> {
       orders: mergeCounts(d, 'orders', readNestedCounts(d, 'orders')),
       visitsByDay: mergeCounts(d, 'visitsByDay', readNestedCounts(d, 'visitsByDay')),
       ordersByDay: mergeCounts(d, 'ordersByDay', readNestedCounts(d, 'ordersByDay')),
+      salesCount: toCount(d.salesCount),
+      salesTotal: toCount(d.salesTotal),
+      salesByDay: mergeCounts(d, 'salesByDay', readNestedCounts(d, 'salesByDay')),
+      salesCountByDay: mergeCounts(d, 'salesCountByDay', readNestedCounts(d, 'salesCountByDay')),
+      salesByProduct: mergeCounts(d, 'salesByProduct', readNestedCounts(d, 'salesByProduct')),
+      since: typeof rawSince === 'string' && rawSince ? rawSince : null,
     }
   } catch {
     return null
   }
 }
 
+// Reinicia todos los contadores (visitas, vistas, clics y ventas) y guarda la fecha de inicio.
+export async function resetCloudStats(sinceKey: string): Promise<boolean> {
+  try {
+    await setDoc(doc(getDb(), STATS_DOC), {
+      visits: 0,
+      whatsappClicks: 0,
+      productViews: {},
+      orders: {},
+      visitsByDay: {},
+      ordersByDay: {},
+      salesCount: 0,
+      salesTotal: 0,
+      salesByDay: {},
+      salesCountByDay: {},
+      salesByProduct: {},
+      statsSince: sinceKey,
+      updatedAt: Date.now(),
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Registra una venta confirmada manualmente por el administrador.
+export async function registerSale(productId: string, amount: number): Promise<boolean> {
+  if (!Number.isFinite(amount) || amount < 0) return false
+  try {
+    const day = todayKey()
+    await setDoc(
+      doc(getDb(), STATS_DOC),
+      {
+        salesCount: increment(1),
+        salesTotal: increment(amount),
+        salesByDay: { [day]: increment(amount) },
+        salesCountByDay: { [day]: increment(1) },
+        salesByProduct: { [productId]: increment(1) },
+        updatedAt: Date.now(),
+      },
+      { merge: true }
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
 // Escribe mapas anidados reales (visitsByDay -> fecha, productViews -> id, etc.)
 // usando setDoc con merge, que combina mapas sin pisar los demás campos.
 export async function incrementStat(field: string, by = 1): Promise<boolean> {
+  if (!shouldTrackStats()) return false
   try {
     const dot = field.indexOf('.')
     const patch: Record<string, unknown> =

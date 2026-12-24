@@ -14,6 +14,8 @@ import {
   fetchCloudStats,
   pushCloudConfig,
   incrementStat,
+  resetCloudStats,
+  shouldTrackStats,
   todayKey,
   type FieldStats,
 } from './cloud'
@@ -193,6 +195,7 @@ type ConfigContextValue = {
   recordWhatsappClick: () => void
   recordOrder: (id: string) => void
   refreshStats: () => Promise<FieldStats | null>
+  resetStats: () => Promise<boolean>
   persist: () => Promise<boolean>
   storageFull: boolean
   syncStatus: SyncStatus
@@ -226,7 +229,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     }
 
     let newVisit = false
-    if (!sessionStorage.getItem('modogym_visited')) {
+    if (shouldTrackStats() && !sessionStorage.getItem('modogym_visited')) {
       sessionStorage.setItem('modogym_visited', '1')
       newVisit = true
     }
@@ -382,6 +385,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     )
 
   const recordProductView = (id: string) => {
+    if (!shouldTrackStats()) return
     setConfig((c) => ({
       ...c,
       productViews: { ...c.productViews, [id]: (c.productViews[id] ?? 0) + 1 },
@@ -390,11 +394,13 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }
 
   const recordWhatsappClick = () => {
+    if (!shouldTrackStats()) return
     setConfig((c) => ({ ...c, whatsappClicks: (c.whatsappClicks ?? 0) + 1 }))
     void incrementStat('whatsappClicks')
   }
 
   const recordOrder = (id: string) => {
+    if (!shouldTrackStats()) return
     setConfig((c) => ({
       ...c,
       orders: { ...c.orders, [id]: (c.orders[id] ?? 0) + 1 },
@@ -419,6 +425,19 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     return stats
   }, [])
 
+  const resetStats = useCallback(async (): Promise<boolean> => {
+    const ok = await resetCloudStats(todayKey())
+    if (!ok) return false
+    setConfig((c) => ({
+      ...c,
+      visits: 0,
+      whatsappClicks: 0,
+      productViews: {},
+      orders: {},
+    }))
+    return true
+  }, [])
+
   const persistNow = useCallback(() => persist(config), [persist, config])
 
   return (
@@ -437,6 +456,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         recordWhatsappClick,
         recordOrder,
         refreshStats,
+        resetStats,
         persist: persistNow,
         storageFull,
         syncStatus,

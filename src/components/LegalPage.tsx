@@ -30,7 +30,7 @@ const privacySections = [
   {
     title: 'Almacenamiento y terceros',
     body: [
-      'El contenido de la tienda y las estadísticas se almacenan en Firebase Firestore (Google). Si decides contactarnos por WhatsApp, aplican también las políticas de Meta. Las tipografías del sitio se cargan desde Google Fonts. Cada servicio externo tiene sus propias políticas de privacidad.',
+      'El contenido de la tienda y las estadísticas se almacenan en Firebase Firestore (Google). Si decides contactarnos por WhatsApp, aplican también las políticas de Meta. Las tipografías del sitio se cargan desde Google Fonts y, en producción, podemos usar Google Analytics 4 para métricas agregadas de tráfico y dispositivo. Cada servicio externo tiene sus propias políticas de privacidad.',
     ],
   },
   {
