@@ -149,6 +149,12 @@ function normalizeConfig(stored: Partial<SiteConfig>, defaults: SiteConfig): Sit
   if (/novasysdigital/i.test(merged.instagram)) {
     merged.instagram = defaults.instagram
   }
+  if (
+    !merged.whatsappMessage ||
+    /^hola,\s*un gusto atenderte/i.test(merged.whatsappMessage.trim())
+  ) {
+    merged.whatsappMessage = defaults.whatsappMessage
+  }
 
   return merged
 }
@@ -381,7 +387,9 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
 
   const orderLink = (product: Product) =>
     waLink(
-      `${config.whatsappMessage}\n\nQuiero pedir: ${product.name} ($${product.price}). ¿Está disponible?`
+      `Hola, NovaSystec. Quisiera información sobre "${product.name}" ($${product.price}${
+        product.priceNote ?? ''
+      }). ¿Está disponible?`
     )
 
   const recordProductView = (id: string) => {

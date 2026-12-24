@@ -95,7 +95,9 @@ export default function FAQ() {
         >
           <p className="text-sm text-zinc-400">¿Tienes otra pregunta?</p>
           <a
-            href={waLink('Hola, tengo una consulta sobre sus servicios.')}
+            href={waLink(
+              'Hola, NovaSystec. Tengo una consulta sobre sus servicios. ¿Me pueden ayudar?'
+            )}
             target="_blank"
             rel="noopener noreferrer"
             onClick={recordWhatsappClick}

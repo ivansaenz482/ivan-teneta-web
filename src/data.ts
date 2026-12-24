@@ -7,10 +7,13 @@ export const PROFILE = {
   slogan: 'Digitalizamos y automatizamos tu negocio con sistemas de vanguardia.',
   whatsapp: '0985136117',
   whatsappIntl: '+593985136117',
-  whatsappMessage: 'Hola, un gusto atenderte. ¿En qué te podemos ayudar?',
+  whatsappMessage:
+    'Hola, NovaSystec. Vengo desde su página web y quisiera información sobre sus servicios. ¿Me podrían ayudar?',
   whatsappLink:
     'https://wa.me/593985136117?text=' +
-    encodeURIComponent('Hola, un gusto atenderte. ¿En qué te podemos ayudar?'),
+    encodeURIComponent(
+      'Hola, NovaSystec. Vengo desde su página web y quisiera información sobre sus servicios. ¿Me podrían ayudar?'
+    ),
   email: 'leonelteneta@gmail.com',
   emailLink: 'mailto:leonelteneta@gmail.com',
   location: 'Ecuador · Atención Nacional',
@@ -175,7 +178,7 @@ export const PLANS: Plan[] = [
       'Soporte técnico',
     ],
     message:
-      'Hola, me interesa el plan de Facturación electrónica. ¿Me pueden enviar una cotización?',
+      'Hola, NovaSystec. Me interesa el plan de Facturación electrónica. ¿Me pueden enviar una cotización?',
   },
   {
     id: 'contabilidad',
@@ -192,7 +195,7 @@ export const PLANS: Plan[] = [
       'Reportes financieros',
     ],
     message:
-      'Hola, me interesa el plan de Contabilidad digital. ¿Me pueden enviar una cotización?',
+      'Hola, NovaSystec. Me interesa el plan de Contabilidad digital. ¿Me pueden enviar una cotización?',
   },
   {
     id: 'web',
@@ -209,7 +212,7 @@ export const PLANS: Plan[] = [
       'Botón directo a WhatsApp',
     ],
     message:
-      'Hola, me interesa el plan de Página web profesional. ¿Me pueden enviar una cotización?',
+      'Hola, NovaSystec. Me interesa el plan de Página web profesional. ¿Me pueden enviar una cotización?',
   },
   {
     id: 'movil',
@@ -226,7 +229,7 @@ export const PLANS: Plan[] = [
       'Acompañamiento y soporte',
     ],
     message:
-      'Hola, me interesa el plan de App o sistema a medida. ¿Me pueden enviar una cotización?',
+      'Hola, NovaSystec. Me interesa el plan de App o sistema a medida. ¿Me pueden enviar una cotización?',
   },
 ]
 

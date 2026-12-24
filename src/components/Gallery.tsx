@@ -138,7 +138,9 @@ export default function Gallery() {
                     {project.description}
                   </p>
                   <a
-                    href={waLink()}
+                    href={waLink(
+                      'Hola, NovaSystec. Vi su página web y quisiera cotizar un proyecto similar. ¿Me pueden ayudar?'
+                    )}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={recordWhatsappClick}

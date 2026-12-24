@@ -61,7 +61,7 @@ export default function Contact() {
     event.preventDefault()
     const sender = name.trim() || 'un cliente'
     const detail = message.trim()
-    const text = `Hola, soy ${sender}. Me interesa: ${service}.${
+    const text = `Hola, NovaSystec. Soy ${sender} y me interesa: ${service}.${
       detail ? `\n\n${detail}` : ''
     }`
     window.open(waLink(text), '_blank', 'noopener,noreferrer')

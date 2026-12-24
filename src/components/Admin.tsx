@@ -1218,7 +1218,7 @@ function SocialTab() {
           />
         </Field>
         <div className="sm:col-span-2">
-          <Field label="Saludo de WhatsApp">
+          <Field label="Mensaje inicial de WhatsApp (lo que escribe el cliente)">
             <textarea
               rows={2}
               className={inputClass}
